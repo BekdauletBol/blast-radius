@@ -1,0 +1,37 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest]
+        python: ["3.10", "3.11", "3.12", "3.13"]
+        include:
+          - os: macos-latest
+            python: "3.13"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      # The README quickstart, character for character
+      - name: Quickstart from the README
+        run: |
+          python3 -m venv .venv
+          .venv/bin/pip install .
+          .venv/bin/python -m blast_radius impact "BaseClient._merge_cookies"
+      - name: Explore the committed graph
+        run: |
+          .venv/bin/python -m blast_radius stats
+          .venv/bin/python -m blast_radius explore hidden-coupling
+      - name: Tests (synthetic repo + committed data/httpx.rl + MCP server)
+        run: |
+          .venv/bin/pip install pytest
+          .venv/bin/python -m pytest -q tests
