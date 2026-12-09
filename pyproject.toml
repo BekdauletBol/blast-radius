@@ -22,7 +22,7 @@ dependencies = [
 bench = ["coverage>=7.6"]
 
 [project.scripts]
-br = "blast_radius.cli:app"
+br = "blast_radius.cli:main"
 
 [tool.setuptools.packages.find]
 include = ["blast_radius*"]

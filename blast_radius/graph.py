@@ -54,8 +54,18 @@ def detect_include(root: Path) -> list[str]:
 BATCH = 500
 
 
+class GraphNotFound(FileNotFoundError):
+    """The .rl file to read does not exist - almost always: the command ran outside the repository folder."""
+
+
 def connect(path: Path | str = DEFAULT_DB, read_only: bool = False, retries: int = 20):
     """Open the single-file store. A writer holds an exclusive lock on a .rl file, so retry briefly."""
+    if read_only and not Path(path).exists():
+        raise GraphNotFound(
+            f"Graph file not found: {path}\n"
+            "Fix: run the command from the blast-radius folder (the graph ships as data/httpx.rl), "
+            "or point at a graph with --db <file.rl> or the BR_DB environment variable. "
+            "To build a new one: python -m blast_radius index")
     for attempt in range(retries):
         try:
             return relate.connect(str(path), read_only=read_only)

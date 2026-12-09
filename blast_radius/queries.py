@@ -97,6 +97,52 @@ ORDER BY at DESC LIMIT $k
 """
 
 
+# "Why a graph": four questions that are one Cypher pattern each here and a multi-step script (or impossible)
+# with grep, embeddings or a relational join. `python -m blast_radius explore` runs them on data/httpx.rl.
+SHOWCASE = [
+    {
+        "name": "chain-to-public-api",
+        "question": "Which public httpx functions end up calling the private BaseClient._merge_cookies, and how?",
+        "cypher": """MATCH p = (api:Function {is_public: true})-[:CALLS*1..4]->(:Function {id: $target})
+WHERE api.path = 'httpx/_api.py'
+RETURN [n IN nodes(p) | n.name] AS chain, length(p) AS hops
+ORDER BY hops, chain[0] LIMIT 4""",
+        "params": {"target": "httpx._client.BaseClient._merge_cookies"},
+    },
+    {
+        "name": "test-to-function",
+        "question": "Why does tests/test_api.py::test_get exercise _merge_cookies? (no test mentions that name)",
+        "cypher": """MATCH (t:Function {id: 'tests.test_api.test_get'}), (f:Function {id: $target})
+MATCH p = shortestPath((t)-[:CALLS*..8]->(f))
+RETURN [n IN nodes(p) | n.name] AS chain, length(p) AS hops""",
+        "params": {"target": "httpx._client.BaseClient._merge_cookies"},
+    },
+    {
+        "name": "hidden-coupling",
+        "question": "Which modules keep changing together although neither imports the other?",
+        "cypher": """MATCH (a:Module)-[c:CO_CHANGED]-(b:Module)
+WHERE c.count >= 5 AND a.path < b.path AND a.is_test = false AND b.is_test = false
+  AND NOT EXISTS { MATCH (a)-[:IMPORTS*1..4]->(b) }
+  AND NOT EXISTS { MATCH (b)-[:IMPORTS*1..4]->(a) }
+RETURN a.path AS module, b.path AS partner, c.count AS commits_together
+ORDER BY commits_together DESC""",
+        "params": {},
+    },
+    {
+        "name": "vector-plus-traversal",
+        "question": "Natural language in, blast radius out - vector search and traversal in ONE query",
+        "cypher": """MATCH (f:Function)
+SEARCH f IN (VECTOR INDEX fn_embedding FOR $question LIMIT 3) SCORE AS score
+MATCH (caller:Function)-[:CALLS*1..4]->(f)
+WITH f, score, count(DISTINCT caller) AS transitive_callers
+RETURN f.id AS entry_point, round(score, 3) AS score, transitive_callers
+ORDER BY score DESC""",
+        "params": {"question": "decode gzip compressed response body"},
+        "embed": "question",  # this parameter is embedded locally (bge-small) before the query runs
+    },
+]
+
+
 def find_code(db, vec: list[float], k: int = 5) -> list[dict]:
     return run(db, FIND_CODE, {"vec": vec, "k": k})
 

@@ -66,13 +66,37 @@ def locate(db, query: str, trace: Trace, k: int = 5) -> tuple[str | None, list[d
     return (cands[0]["id"] if cands else None), cands, "vector"
 
 
+def looks_like_symbol(query: str) -> bool:
+    q = query.strip()
+    return bool(q) and " " not in q and all(part.isidentifier() for part in q.split("."))
+
+
+def resolve_id(db, target: str) -> tuple[str | None, list[str]]:
+    """Exact id or short name ("Response.json") -> full function id. Unknown name -> None + nearest names
+    by meaning (vector index), so every caller can answer "did you mean …?" instead of an empty list."""
+    hits = Q.resolve_target(db, target.strip())
+    if hits:
+        return hits[0]["id"], [h["id"] for h in hits[1:5]]
+    from .indexer.embed import embed_query
+
+    words = target.replace(".", " ").replace("_", " ")
+    return None, [r["id"] for r in Q.find_code(db, embed_query(words), 5)]
+
+
+def not_found(target: str, suggestions: list[str]) -> dict:
+    return {"error": f"No function named {target!r} in the graph.", "did_you_mean": suggestions,
+            "fix": "Retry with one of did_you_mean (full ids work everywhere), or call blast_radius / find_code "
+                   "with a natural-language description."}
+
+
 def analyze(query: str, db_path: Path = DEFAULT_DB, depth: int = 4) -> dict:
     trace = Trace()
     db = connect(db_path, read_only=True)
     try:
         target, candidates, how = locate(db, query, trace)
         if target is None:
-            return {"error": f"nothing in the graph matches {query!r}"}
+            return {"error": f"nothing in the graph matches {query!r}. Fix: check the --db file "
+                             "(python -m blast_radius stats) or describe the code in plain words."}
         info = Q.target_info(db, target)
         impacted = trace.q("impact (CALLS*1..%d)" % depth, Q.impact(db, target, depth))
         tests = trace.q("tests_for (shortestPath)", Q.tests_for(db, target))

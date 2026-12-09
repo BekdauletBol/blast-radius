@@ -7,10 +7,11 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import relate
 from mcp.server.mcpserver import MCPServer
 
 from . import queries as Q
-from .agent import analyze, compact
+from .agent import analyze, compact, not_found, resolve_id
 from .graph import DEFAULT_DB, connect, graph_stats, run
 
 INSTRUCTIONS = (
@@ -47,24 +48,39 @@ def build_server(db_path: Path = DEFAULT_DB) -> MCPServer:
         vec = embed_query(description)
         return read(lambda db: Q.find_code(db, vec, max(1, min(k, 20))))
 
-    @server.tool()
-    def tests_for(target: str) -> list[dict]:
-        """Tests that reach the function `target` (exact id) through the call graph, with the call chain."""
-        return read(lambda db: Q.tests_for(db, target))
+    def resolved(target: str, fn) -> dict:
+        def go(db):
+            fid, others = resolve_id(db, target)
+            if fid is None:
+                return not_found(target, others)
+            return {"target": fid, **({"other_matches": others} if others else {}), **fn(db, fid)}
+        return read(go)
 
     @server.tool()
-    def hidden_coupling(target: str, min_count: int = 3) -> list[dict]:
-        """Modules that repeatedly changed together with the module of `target` (exact id) although
-        neither imports the other - likely places you must also edit."""
-        return read(lambda db: Q.hidden_coupling(db, target, min_count))
+    def tests_for(target: str) -> dict:
+        """Tests that reach the function `target` through the call graph, each with its call chain as evidence.
+        `target` is a full id ("httpx._models.Response.json") or a short name ("Response.json")."""
+        return resolved(target, lambda db, fid: {"tests": Q.tests_for(db, fid)})
 
     @server.tool()
-    def read_cypher(statement: str) -> list[dict]:
+    def hidden_coupling(target: str, min_count: int = 3) -> dict:
+        """Modules that repeatedly changed together with the module of `target` although neither imports the
+        other - likely places you must also edit. `target` is a full id or a short name."""
+        return resolved(target, lambda db, fid: {"modules": Q.hidden_coupling(db, fid, min_count)})
+
+    @server.tool()
+    def read_cypher(statement: str) -> dict:
         """Run a read-only Cypher query on the graph (max 100 rows). Labels: Repo, Module, Class, Function,
         Commit, Author. Relationships: CONTAINS, DEFINES, HAS_METHOD, INHERITS, IMPORTS, CALLS {line,
         resolution}, AUTHORED, TOUCHED {added, removed}, CO_CHANGED {count, last_at}, OWNS {lines, share}."""
-        return [{k: (str(v) if not isinstance(v, (str, int, float, bool, list, dict, type(None))) else v)
-                 for k, v in row.items()} for row in read(lambda db: run(db, statement))[:100]]
+        try:
+            rows = read(lambda db: run(db, statement))
+        except relate.Error as e:  # Relate's message says what is wrong; hand it back so the agent can fix it
+            return {"error": f"{type(e).__name__}: {e}", "fix": "Read-only Cypher only; see the schema in this "
+                    "tool's description, or call graph_overview."}
+        out = [{k: (str(v) if not isinstance(v, (str, int, float, bool, list, dict, type(None))) else v)
+                for k, v in row.items()} for row in rows[:100]]
+        return {"rows": out, "total_rows": len(rows)}
 
     @server.tool()
     def graph_overview() -> dict:
