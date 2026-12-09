@@ -1,0 +1,73 @@
+# Devpost submission text
+
+**Project name:** Blast Radius
+
+**Tagline (≤ 200 chars):** Change-impact memory for coding agents: call graph + git history + ownership in one
+Relate file, so an agent knows who calls a function, which tests to run and what else must change.
+
+**Built with:** relate-db, python, cypher, mcp, claude-code, fastembed, git, coverage.py, typer, rich
+
+---
+
+## Inspiration
+
+Coding agents are great at reading the function they are asked to change and bad at knowing what depends on
+it. Their context comes from grep and embeddings — both find code that *looks like* the target, not code
+*connected* to it. The real context of a change lives in relationships: transitive callers, the tests that
+exercise it, files that historically change with it, and the people who own it.
+
+## What it does
+
+Blast Radius turns a Python repository into one persistent Relate graph (`data/httpx.rl`) and answers the
+question every reviewer asks before a change: **what is the blast radius?**
+
+- transitive callers with the exact call chain (`CALLS*1..4`), flagged when they reach the public API,
+- the tests to run, each with its call chain as evidence (`shortestPath`),
+- **hidden coupling** — modules that keep changing together although neither imports the other
+  (`CO_CHANGED` + `NOT EXISTS` import path); e.g. httpx's ASGI and WSGI transports changed together in 12
+  commits with no import between them,
+- reviewers by `git blame` ownership across the blast radius, recent commits, and a risk score,
+- natural-language entry points: vector search and graph traversal in the same Cypher query.
+
+Agents use it three ways: **Claude Code** through an MCP server (no API key), a **writer agent** that keeps the
+graph in sync with every commit in one ACID transaction, and an optional Claude Tool Runner agent.
+
+## How we built it
+
+- **Indexer** — Python `ast` with a small type-inference engine (imports and re-exports, `self`, annotated and
+  inferred types, `@property` access, dunder protocols, Class Hierarchy Analysis), `git log --numstat` for
+  commits and co-change, `git blame` for function-level ownership, `fastembed` (bge-small, local) for
+  384-d embeddings stored on `Function` nodes with a Relate vector index.
+- **Relate, single-file mode** — `UNWIND`/`MERGE` bulk loads (full build ≈ 10 s), Cypher variable-length paths,
+  `shortestPath`, `EXISTS {}` subqueries, `SEARCH … VECTOR INDEX`, read-only connections for readers and
+  explicit transactions for the writer.
+- **Agents** — an MCP server (6 tools) + `CLAUDE.md` for Claude Code; `watch`, which re-indexes only the
+  changed modules of each commit inside one transaction and rolls back on failure.
+- **Proof** — we ran the real httpx test suite under coverage.py with per-test contexts and used it as
+  independent ground truth: graph traversal reaches **69% recall / 60% precision** finding the tests that
+  exercise a function, versus 55% / 27% for vector RAG and 18% / 20% for grep (413 functions).
+
+## Challenges we ran into
+
+- The first call graph lost to vector RAG (38% vs 45% recall). The benchmark showed why: properties, dunder
+  methods, attribute types and polymorphism produce no visible call. Adding type inference and Class Hierarchy
+  Analysis raised `CALLS` from 1,650 to 2,639 edges and recall to 69%.
+- "Hidden coupling" with undirected import paths found nothing: every httpx module reaches every other one
+  through `__init__.py`. Directed import chains in both directions made it precise.
+- Relate's vector-search pre-filter accepts only equality/range predicates, so tests simply carry no
+  embedding.
+
+## Accomplishments that we're proud of
+
+A measured, reproducible improvement against an independent ground truth; a graph file judges can open with
+zero setup; and a writer agent whose updates are atomic (a crash mid-sync leaves the graph untouched, tested).
+
+## What we learned
+
+Connected context beats similar context for change impact — and an embedded, single-file graph makes it
+cheap enough to ship inside every repository.
+
+## What's next
+
+Index more languages (tree-sitter), run `watch` as a pre-commit/CI hook that comments the blast radius on pull
+requests, and learn risk weights from historical bug-fix commits.

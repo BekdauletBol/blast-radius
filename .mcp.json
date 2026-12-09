@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "blast-radius": {
+      "command": ".venv/bin/python",
+      "args": ["-m", "blast_radius", "mcp"]
+    }
+  }
+}

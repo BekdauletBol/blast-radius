@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "blast-radius"
+version = "0.1.0"
+description = "Change-impact memory for coding agents: AST call graph + git history + ownership in one Relate graph."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "Apache-2.0" }
+dependencies = [
+  "relate-db==1.6.0",
+  "fastembed>=0.9,<1",
+  "typer>=0.12",
+  "rich>=13",
+  "mcp>=2.3,<3",
+  "anthropic>=2.18",
+]
+
+[project.optional-dependencies]
+bench = ["coverage>=7.6"]
+
+[project.scripts]
+br = "blast_radius.cli:app"
+
+[tool.setuptools.packages.find]
+include = ["blast_radius*"]

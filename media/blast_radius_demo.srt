@@ -1,0 +1,108 @@
+1
+00:00:00,700 --> 00:00:04,032
+Your coding agent can read the function it's about to change.
+
+2
+00:00:04,032 --> 00:00:06,654
+What it can't see is everything connected to it:
+
+3
+00:00:06,654 --> 00:00:11,571
+callers four hops away, the tests that cover it, and the file that always changes with it.
+
+4
+00:00:11,571 --> 00:00:14,248
+Grep and embeddings find code that looks similar.
+
+5
+00:00:14,248 --> 00:00:15,669
+Not code that's connected.
+
+6
+00:00:18,169 --> 00:00:23,001
+Blast Radius fuses the call graph, two thousand commits of git history,
+
+7
+00:00:23,001 --> 00:00:26,403
+and code ownership of httpx into one Relate graph.
+
+8
+00:00:26,403 --> 00:00:29,942
+A single seven megabyte file, committed to the repo.
+
+9
+00:00:29,942 --> 00:00:30,622
+No server.
+
+10
+00:00:30,622 --> 00:00:31,235
+No setup.
+
+11
+00:00:34,535 --> 00:00:36,200
+Ask about a private helper.
+
+12
+00:00:36,200 --> 00:00:41,812
+Twenty-nine functions call it, all the way out to the public httpx.get, four hops away.
+
+13
+00:00:41,812 --> 00:00:45,759
+Here are the tests to run, each with its call chain as evidence.
+
+14
+00:00:45,759 --> 00:00:50,693
+And the provenance panel shows exactly which Cypher queries produced the answer.
+
+15
+00:00:53,193 --> 00:00:54,325
+Now the real agent.
+
+16
+00:00:54,325 --> 00:00:57,604
+Before editing, Claude Code asks the graph through MCP.
+
+17
+00:00:57,604 --> 00:01:01,240
+It gets the tests to run, and something no search could find:
+
+18
+00:01:01,240 --> 00:01:04,995
+asgi.py and wsgi.py changed together in twelve commits,
+
+19
+00:01:04,995 --> 00:01:07,201
+though neither one imports the other.
+
+20
+00:01:09,701 --> 00:01:13,868
+When code changes, a writer agent re-indexes only the changed module,
+
+21
+00:01:13,868 --> 00:01:15,318
+in one ACID transaction,
+
+22
+00:01:15,318 --> 00:01:19,002
+and immediately reports the blast radius of the new function.
+
+23
+00:01:22,302 --> 00:01:26,407
+Scored against real per-test coverage of four hundred thirteen functions,
+
+24
+00:01:26,407 --> 00:01:31,860
+graph traversal finds the right tests with sixty-nine percent recall and sixty percent precision.
+
+25
+00:01:31,860 --> 00:01:34,390
+Better than vector RAG, far better than grep.
+
+26
+00:01:36,890 --> 00:01:38,010
+Blast Radius.
+
+27
+00:01:38,010 --> 00:01:39,647
+Context, connected.
+
