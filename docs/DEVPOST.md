@@ -2,8 +2,7 @@
 
 **Project name:** Blast Radius
 
-**Tagline (≤ 200 chars):** Change-impact memory for coding agents: call graph + git history + ownership in one
-Relate file, so an agent knows who calls a function, which tests to run and what else must change.
+**Tagline (≤ 200 chars):** Graph memory for coding agents: before an edit, find the right tests (69% recall vs 55% for vector RAG, measured on real coverage) and files that change together with no import.
 
 **Built with:** relate-db, python, cypher, mcp, claude-code, fastembed, git, coverage.py, typer, rich
 
@@ -15,6 +14,21 @@ Coding agents are great at reading the function they are asked to change and bad
 it. Their context comes from grep and embeddings — both find code that *looks like* the target, not code
 *connected* to it. The real context of a change lives in relationships: transitive callers, the tests that
 exercise it, files that historically change with it, and the people who own it.
+
+## Measured, not claimed
+
+For 413 httpx functions we asked "which tests exercise this function?" and scored each retriever against the
+real per-test line coverage of the httpx test suite (coverage.py dynamic contexts, independent of the graph):
+
+| Retriever | Recall | Precision |
+|---|---|---|
+| grep for the function name (agent without memory) | 18% | 20% |
+| vector RAG over test code (same number of results) | 55% | 27% |
+| **Blast Radius graph traversal (Relate)** | **69%** | **60%** |
+
+One function, before and after: 194 tests execute `BaseClient._merge_cookies`. grep finds 0 of them (no test
+mentions the name); vector RAG returns 186 tests, 102 of them relevant; Blast Radius returns 186 tests, 185 of
+them relevant, each with its call chain. Reproduce: `python -m blast_radius bench` (about 2 minutes).
 
 ## What it does
 

@@ -8,6 +8,8 @@ Before proposing or making a change to any httpx function:
    the tests to run, hidden co-change coupling and suggested reviewers.
 2. If `hidden_coupling` lists modules, inspect them: they historically change together with the target
    even though nothing imports them (e.g. `_transports/asgi.py` ↔ `_transports/wsgi.py`).
-3. Use `read_cypher` for anything else (history of a module, who wrote a class, …).
+3. `tests_for` and `hidden_coupling` accept short names (`Response.json`); an unknown name returns `did_you_mean`.
+4. Use `read_cypher` for anything else (history of a module, who wrote a class, …). Ready-made examples:
+   `python -m blast_radius explore`.
 
 In your answer, cite the call chains, tests and modules the graph returned.
