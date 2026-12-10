@@ -233,6 +233,12 @@ Honest numbers from the same benchmark ([`bench/results.json`](bench/results.jso
   `MultipartStream.__iter__`: graph recall 0% vs vector 100%), and callbacks invoked by code outside the repository.
 - **Not measured:** one repository only (httpx 0.28.1) and Python only. Hidden coupling is shown with examples
   (e.g. `asgi.py` ↔ `wsgi.py`, 12 commits), not with a measured evaluation.
+- **Agent pilot (n = 3, preliminary — not a result we lean on):** Claude Code (Sonnet) was asked which tests to
+  run before changing a function, with and without the Blast Radius MCP server, scored against the same coverage
+  ground truth. With the graph it used **2–4× fewer tokens** (55,857 vs 135,721; 18,882 vs 70,584; 68,499 vs
+  135,509) and fewer turns, but its test lists were **not more accurate**, and on functions where the graph is weak
+  it repeated the graph's mistakes (`ASGITransport.handle_async_request`: recall 17% with the graph vs 100%
+  without). Protocol, raw runs and scores: [`bench/agent/`](bench/agent/PROTOCOL.md).
 
 ## Setup and run
 

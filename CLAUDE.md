@@ -18,3 +18,7 @@ Known limits of the graph (from `bench/results.json`, 413 functions): it finds t
 precision overall, but a baseline beats it on 84 functions and it finds none on 60 — calls made only at run time
 (injected transports, `b"".join(stream)` driving `__iter__`) have no CALLS edge. For transport methods such as
 `ASGITransport.handle_async_request` (graph recall 17%), also search the tests by name.
+
+An agent pilot (n = 3, `bench/agent/`) found that with this graph an agent spends 2–4× fewer tokens but is not
+more accurate, and copies the graph's misses on weak functions — so treat the graph's test list as a starting
+point and check it with Grep for transport and protocol methods.

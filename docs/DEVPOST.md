@@ -107,3 +107,9 @@ The graph does not always win. On 84 of the 413 benchmark functions a baseline h
 ```
 https://bekdauletbol.github.io/blast-radius/
 ```
+
+**About the project → "Challenges we ran into"** — append after the previous paragraph:
+
+```
+We also ran a small agent pilot (n = 3 tasks, Claude Code with Sonnet, with and without our MCP server, scored against the same coverage ground truth). With the graph the agent used 2-4x fewer tokens and fewer turns, but its test lists were not more accurate, and where the graph is weak it repeated the graph's mistakes (ASGITransport.handle_async_request: 17% recall with the graph vs 100% without). Protocol and raw runs are in bench/agent/.
+```
