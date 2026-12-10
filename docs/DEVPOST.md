@@ -101,3 +101,9 @@ Blast Radius: measured change impact for coding agents
 ```
 The graph does not always win. On 84 of the 413 benchmark functions a baseline has better recall, and on 60 the graph finds none of the tests: calls that only exist at run time (an injected transport, b"".join(stream) driving __iter__, callbacks from outside the repository) are invisible to a static call graph. For example, ASGITransport.handle_async_request: graph 17% recall vs vector RAG 75%. We measured one repository (httpx) in one language (Python), and hidden coupling is shown by example, not yet by a measured evaluation.
 ```
+
+**"Try it out" links** — add this link (keep the GitHub link):
+
+```
+https://bekdauletbol.github.io/blast-radius/
+```

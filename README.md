@@ -7,6 +7,8 @@
 > per-test coverage of 413 httpx functions, plus **hidden coupling** mined from git history (modules that change
 > together with no import path between them).
 
+**Try it in the browser, nothing to install:** https://bekdauletbol.github.io/blast-radius/ — real impact reports and the call graph for 7 httpx functions, generated from `data/httpx.rl` by [`scripts/build_site.py`](scripts/build_site.py).
+
 ## One-line pitch
 
 **Before a coding agent edits a function, Blast Radius tells it — from one Relate graph file of the code's
@@ -313,6 +315,8 @@ Optional, with an Anthropic API key (`ant auth login` or `ANTHROPIC_API_KEY`):
 `python -m blast_radius ask "What breaks if I change Headers.raw?"`
 
 ## Where the data lives
+
+The web page [`docs/index.html`](docs/index.html) reads [`docs/data.js`](docs/data.js); regenerate it from the graph with `.venv/bin/python scripts/build_site.py`.
 
 | Path | What | In git |
 |---|---|---|

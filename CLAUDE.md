@@ -13,3 +13,8 @@ Before proposing or making a change to any httpx function:
    `python -m blast_radius explore`.
 
 In your answer, cite the call chains, tests and modules the graph returned.
+
+Known limits of the graph (from `bench/results.json`, 413 functions): it finds the tests with 69% recall / 60%
+precision overall, but a baseline beats it on 84 functions and it finds none on 60 — calls made only at run time
+(injected transports, `b"".join(stream)` driving `__iter__`) have no CALLS edge. For transport methods such as
+`ASGITransport.handle_async_request` (graph recall 17%), also search the tests by name.
