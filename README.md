@@ -3,6 +3,10 @@
 [![ci](https://github.com/BekdauletBol/blast-radius/actions/workflows/ci.yml/badge.svg)](https://github.com/BekdauletBol/blast-radius/actions/workflows/ci.yml)
 &nbsp;Relate `relate-db` 1.6.0 · single-file store · Python 3.10–3.13 · no API key
 
+> **This Blast Radius is the measured one:** graph traversal vs vector RAG vs grep, scored against independent
+> per-test coverage of 413 httpx functions, plus **hidden coupling** mined from git history (modules that change
+> together with no import path between them).
+
 ## One-line pitch
 
 **Before a coding agent edits a function, Blast Radius tells it — from one Relate graph file of the code's
@@ -211,6 +215,22 @@ All queries live in [`blast_radius/queries.py`](blast_radius/queries.py); the de
   of what was just changed.
 - **Optional built-in agent — `ask`**: a Claude (`claude-opus-5-5`) Tool Runner agent over the same tools, for
   people with an Anthropic API key.
+
+## Limitations
+
+Honest numbers from the same benchmark ([`bench/results.json`](bench/results.json), 413 functions):
+
+- **The graph does not always win.** It has the best (or tied best) recall on 329 functions; on the other **84**
+  a baseline beats it (vector RAG on 74 of them), and on **60** functions graph recall is 0%.
+- **Example:** `ASGITransport.handle_async_request` — 12 tests execute it; the graph finds 17% of them (precision
+  20%), vector RAG 75%. The client picks its transport at run time (`_transport_for_url()` returns an injected
+  `AsyncBaseTransport`), so static analysis sees a call to the abstract base class and reaches the concrete
+  `ASGITransport` only through a few typed paths. The same happens with `MockTransport.handle_async_request` (graph 6% vs vector 15%).
+- **Why:** calls that only happen at run time are invisible to a static call graph — dependency injection and
+  dynamic dispatch, implicit iteration that the parser does not treat as a call (e.g. `b"".join(self.stream)` drives
+  `MultipartStream.__iter__`: graph recall 0% vs vector 100%), and callbacks invoked by code outside the repository.
+- **Not measured:** one repository only (httpx 0.28.1) and Python only. Hidden coupling is shown with examples
+  (e.g. `asgi.py` ↔ `wsgi.py`, 12 commits), not with a measured evaluation.
 
 ## Setup and run
 

@@ -85,3 +85,19 @@ cheap enough to ship inside every repository.
 
 Index more languages (tree-sitter), run `watch` as a pre-commit/CI hook that comments the blast radius on pull
 requests, and learn risk weights from historical bug-fix commits.
+
+## Changes to paste
+
+Ready to copy into the Devpost edit form (field → new text).
+
+**Project name** (54 characters)
+
+```
+Blast Radius: measured change impact for coding agents
+```
+
+**About the project → "Challenges we ran into"** — append this paragraph:
+
+```
+The graph does not always win. On 84 of the 413 benchmark functions a baseline has better recall, and on 60 the graph finds none of the tests: calls that only exist at run time (an injected transport, b"".join(stream) driving __iter__, callbacks from outside the repository) are invisible to a static call graph. For example, ASGITransport.handle_async_request: graph 17% recall vs vector RAG 75%. We measured one repository (httpx) in one language (Python), and hidden coupling is shown by example, not yet by a measured evaluation.
+```
