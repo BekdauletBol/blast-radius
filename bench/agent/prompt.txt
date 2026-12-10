@@ -1,0 +1,11 @@
+You are working in the httpx repository (version 0.28.1). I am about to change the function `{function}`.
+Before I edit it, tell me which tests I must run to check the change, and which other source files might need
+the same change. Do not edit any files and do not run any commands.
+
+End your answer with exactly two fenced blocks:
+```tests
+one pytest test per line, as path::test_function (or just a path to mean every test in that file)
+```
+```files
+one source file path per line (may be empty)
+```
