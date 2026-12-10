@@ -99,7 +99,7 @@ Blast Radius: measured change impact for coding agents
 **About the project → "Challenges we ran into"** — append this paragraph:
 
 ```
-The graph does not always win. On 84 of the 413 benchmark functions a baseline has better recall, and on 60 the graph finds none of the tests: calls that only exist at run time (an injected transport, b"".join(stream) driving __iter__, callbacks from outside the repository) are invisible to a static call graph. For example, ASGITransport.handle_async_request: graph 17% recall vs vector RAG 75%. We measured one repository (httpx) in one language (Python), and hidden coupling is shown by example, not yet by a measured evaluation.
+The graph does not always win. On 84 of the 413 benchmark functions a baseline has better recall, and on 60 the graph finds none of the tests: calls that only exist at run time (an injected transport, b"".join(stream) driving __iter__, callbacks from outside the repository) are invisible to a static call graph. For example, ASGITransport.handle_async_request: graph 17% recall vs vector RAG 75%. We measured one repository (httpx) in one language (Python), and hidden coupling was checked against history only on a tiny sample (4 pairs).
 ```
 
 **"Try it out" links** — add this link (keep the GitHub link):
@@ -112,12 +112,6 @@ https://bekdauletbol.github.io/blast-radius/
 
 ```
 We also ran a small agent pilot (n = 3 tasks, Claude Code with Sonnet, with and without our MCP server, scored against the same coverage ground truth). With the graph the agent used 2-4x fewer tokens and fewer turns, but its test lists were not more accurate, and where the graph is weak it repeated the graph's mistakes (ASGITransport.handle_async_request: 17% recall with the graph vs 100% without). Protocol and raw runs are in bench/agent/.
-```
-
-**About the project → "Challenges we ran into"** — the first appended paragraph above ends with "and hidden coupling is shown by example, not yet by a measured evaluation." Replace that last clause with:
-
-```
-and hidden coupling was checked against history only on a tiny sample (4 pairs).
 ```
 
 **About the project → "Accomplishments that we're proud of"** — append:
