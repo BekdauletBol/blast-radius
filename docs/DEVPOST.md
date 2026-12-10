@@ -113,3 +113,15 @@ https://bekdauletbol.github.io/blast-radius/
 ```
 We also ran a small agent pilot (n = 3 tasks, Claude Code with Sonnet, with and without our MCP server, scored against the same coverage ground truth). With the graph the agent used 2-4x fewer tokens and fewer turns, but its test lists were not more accurate, and where the graph is weak it repeated the graph's mistakes (ASGITransport.handle_async_request: 17% recall with the graph vs 100% without). Protocol and raw runs are in bench/agent/.
 ```
+
+**About the project → "Challenges we ran into"** — the first appended paragraph above ends with "and hidden coupling is shown by example, not yet by a measured evaluation." Replace that last clause with:
+
+```
+and hidden coupling was checked against history only on a tiny sample (4 pairs).
+```
+
+**About the project → "Accomplishments that we're proud of"** — append:
+
+```
+We checked hidden coupling against the future: rebuilding CO_CHANGED only from commits before 2021-10-15 (a 70/30 split of 1,458 commits, fixed in advance), all 4 hidden pairs (co-changed 3+ times, no import path) changed together again afterwards (mean 2.75 co-changes), versus 11 of 19 baseline pairs with no import path (mean 1.11). It points the right way, but n = 4 is too small to call it proven.
+```

@@ -22,3 +22,6 @@ precision overall, but a baseline beats it on 84 functions and it finds none on 
 An agent pilot (n = 3, `bench/agent/`) found that with this graph an agent spends 2–4× fewer tokens but is not
 more accurate, and copies the graph's misses on weak functions — so treat the graph's test list as a starting
 point and check it with Grep for transport and protocol methods.
+
+Hidden coupling checked against history (`bench/coupling.py`, cut-off 2021-10-15): all 4 hidden pairs changed
+together again after the cut-off (mean 2.75 co-changes) vs 11 of 19 baseline pairs (mean 1.11) — small sample.

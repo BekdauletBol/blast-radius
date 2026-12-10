@@ -115,6 +115,20 @@ httpx/__version__.py        httpx/_config.py             5
 No text similarity and no import edge links these files, so RAG and static analysis both miss them. Only the
 history in the graph does.
 
+**Does hidden coupling predict the future? Checked against history** ([`bench/coupling.py`](bench/coupling.py),
+[`bench/coupling_results.json`](bench/coupling_results.json)). We rebuilt `CO_CHANGED` only from commits before a
+cut-off T = 2021-10-15 (rule fixed in advance: T splits the 1,458 commits 70% / 30%), took the hidden pairs
+(≥ 3 co-changes before T, no import path), and counted co-changes after T:
+
+| Module pairs with no import path (both existed before T) | Pairs | Changed together after T | Mean co-changes after T |
+|---|---|---|---|
+| **Hidden pairs** (co-changed ≥ 3× before T) | 4 | **4 of 4** | **2.75** |
+| Baseline: all other pairs | 19 | 11 of 19 (58%) | 1.11 |
+
+All 4 hidden pairs kept changing together (e.g. `asgi.py` ↔ `wsgi.py`: 9 co-changes before T, 3 after). This
+points the right way, but **n = 4 is too small to call it proven**: httpx moved to its current module layout
+late, so few pairs exist on both sides of T.
+
 **4 · Vector search + traversal in one query: natural language in, blast radius out**
 
 ```cypher
@@ -231,8 +245,8 @@ Honest numbers from the same benchmark ([`bench/results.json`](bench/results.jso
 - **Why:** calls that only happen at run time are invisible to a static call graph — dependency injection and
   dynamic dispatch, implicit iteration that the parser does not treat as a call (e.g. `b"".join(self.stream)` drives
   `MultipartStream.__iter__`: graph recall 0% vs vector 100%), and callbacks invoked by code outside the repository.
-- **Not measured:** one repository only (httpx 0.28.1) and Python only. Hidden coupling is shown with examples
-  (e.g. `asgi.py` ↔ `wsgi.py`, 12 commits), not with a measured evaluation.
+- **Not measured:** one repository only (httpx 0.28.1) and Python only. Hidden coupling was checked against
+  history only on a tiny sample: 4 hidden pairs vs 19 baseline pairs (see "Why a graph") — suggestive, not proof.
 - **Agent pilot (n = 3, preliminary — not a result we lean on):** Claude Code (Sonnet) was asked which tests to
   run before changing a function, with and without the Blast Radius MCP server, scored against the same coverage
   ground truth. With the graph it used **2–4× fewer tokens** (55,857 vs 135,721; 18,882 vs 70,584; 68,499 vs

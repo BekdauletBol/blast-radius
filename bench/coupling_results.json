@@ -1,0 +1,54 @@
+{
+  "cutoff_T": "2021-10-15T12:03:53+02:00",
+  "rule": "T splits 1458 commits 70/30 by count",
+  "commits_before_T": 1020,
+  "commits_after_T": 438,
+  "min_cochange_before_T": 3,
+  "hidden_pairs": {
+    "pairs": 4,
+    "changed_together_after_T": 4,
+    "share_changed_together": 1.0,
+    "mean_co_changes_after_T": 2.75,
+    "mean_co_change_rate": 0.38
+  },
+  "baseline_no_import_pairs": {
+    "pairs": 19,
+    "changed_together_after_T": 11,
+    "share_changed_together": 0.579,
+    "mean_co_changes_after_T": 1.11,
+    "mean_co_change_rate": 0.125
+  },
+  "reference_imported_cochange_pairs": {
+    "pairs": 55,
+    "changed_together_after_T": 55,
+    "share_changed_together": 1.0,
+    "mean_co_changes_after_T": 4.69,
+    "mean_co_change_rate": 0.441
+  },
+  "hidden_pair_details": [
+    {
+      "a": "httpx/_transports/asgi.py",
+      "b": "httpx/_transports/wsgi.py",
+      "co_before": 9,
+      "co_after": 3
+    },
+    {
+      "a": "httpx/__version__.py",
+      "b": "httpx/_config.py",
+      "co_before": 3,
+      "co_after": 2
+    },
+    {
+      "a": "httpx/_transports/asgi.py",
+      "b": "httpx/_transports/mock.py",
+      "co_before": 3,
+      "co_after": 3
+    },
+    {
+      "a": "httpx/_transports/mock.py",
+      "b": "httpx/_transports/wsgi.py",
+      "co_before": 3,
+      "co_after": 3
+    }
+  ]
+}
